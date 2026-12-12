@@ -72,6 +72,15 @@ void main() {
       await writeFixes(root, plan);
 
       expect(await _errorCount(root), errorsBefore);
+      // Adding `const` outside removes the redundant `const` inside.
+      final constFixed =
+          await File(p.join(root, 'lib', 'const_fix_examples.dart')).readAsString();
+      expect(constFixed, contains('const Positioned('));
+      expect(constFixed, contains('child: SizedBox(width: 220, height: 40),'));
+      expect(constFixed, contains('=> const Center('));
+      expect(constFixed, contains('child: Padding('));
+      expect(constFixed, contains('padding: EdgeInsets.all(8),'));
+      expect(constFixed, contains('child: ColoredBox(color: Color(0xFFECC468)),'));
       final left = (await engine.analyze(root))
           .where((f) => _fixableRules.contains(f.ruleId))
           .map((f) => f.location.file)

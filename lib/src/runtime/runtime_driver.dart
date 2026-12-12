@@ -67,6 +67,7 @@ class RuntimeDriver {
     void Function(String line)? onLaunchOutput,
     String? flow,
     bool profile = false,
+    List<String> extraRunArgs = const [],
   }) async {
     final launchedAt = DateTime.now();
     final root = p.normalize(p.absolute(targetPath));
@@ -79,6 +80,7 @@ class RuntimeDriver {
         '--no-devtools',
         if (profile) '--profile',
         if (flow != null) ...['-t', flow],
+        ...extraRunArgs,
       ],
       workingDirectory: root,
       runInShell: true,

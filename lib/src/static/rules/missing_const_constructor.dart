@@ -1,5 +1,6 @@
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/token.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
@@ -63,7 +64,9 @@ class _Visitor extends RecursiveAstVisitor<void> {
   }
 }
 
-/// `const` before the call (or in place of `new`).
+/// `const` before the call (or in place of `new`), and the now-redundant
+/// `const` removed from the arguments, which a `const` call makes const
+/// already (`dart analyze` would report each as `unnecessary_const`).
 Fix _addConst(InstanceCreationExpression node) {
   final keyword = node.keyword;
   return Fix(
@@ -74,8 +77,24 @@ Fix _addConst(InstanceCreationExpression node) {
         SourceEdit(offset: keyword.offset, length: keyword.length, replacement: 'const')
       else
         SourceEdit(offset: node.offset, length: 0, replacement: 'const '),
+      for (final inner in _innerConstKeywords(node.argumentList))
+        SourceEdit(offset: inner.offset, length: inner.next!.offset - inner.offset, replacement: ''),
     ],
   );
+}
+
+/// The `const` keywords of constructor calls among [arguments], at any
+/// depth of nested calls. [_isConstCapable] admits no other argument shape
+/// that can hold one.
+Iterable<Token> _innerConstKeywords(ArgumentList arguments) sync* {
+  for (final arg in arguments.arguments) {
+    final expr = arg is NamedExpression ? arg.expression : arg;
+    if (expr is InstanceCreationExpression) {
+      final keyword = expr.keyword;
+      if (keyword != null && keyword.keyword == Keyword.CONST) yield keyword;
+      yield* _innerConstKeywords(expr.argumentList);
+    }
+  }
 }
 
 /// Whether [node] is an argument of a call this rule flags too. Its fix

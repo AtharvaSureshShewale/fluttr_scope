@@ -17,6 +17,7 @@ import '../static/engine.dart';
 import '../triage/triage.dart';
 import '../triage/triage_report.dart';
 import 'capture_seconds.dart';
+import 'flutter_run_options.dart';
 import 'load_config.dart';
 
 class PrioritizeCommand extends Command<int> {
@@ -62,6 +63,7 @@ class PrioritizeCommand extends Command<int> {
         help: 'Also check pubspec.lock against OSV.dev for known vulnerabilities.',
       )
       ..addFlag('verbose', negatable: false, help: 'Stream flutter run\'s own output.');
+    addFlutterRunOptions(argParser);
   }
 
   @override
@@ -72,6 +74,14 @@ class PrioritizeCommand extends Command<int> {
     final seconds = Duration(seconds: captureSeconds(argResults!, fixedDefault: 15));
     final flow = argResults!['flow'] as String?;
     final warmup = Duration(seconds: int.parse(argResults!['warmup'] as String));
+
+    final List<String> extraRunArgs;
+    try {
+      extraRunArgs = flutterRunArgs(argResults!, targetArg);
+    } on FormatException catch (e) {
+      stderr.writeln(e.message);
+      return 64;
+    }
 
     final String device;
     try {
@@ -96,6 +106,7 @@ class PrioritizeCommand extends Command<int> {
           argResults!['verbose'] as bool ? (line) => stderr.writeln('  $line') : null,
       onRunStart: (i, total) => stderr.writeln('Run $i/$total...'),
       flow: flow,
+      extraRunArgs: extraRunArgs,
     );
     for (final invalid in summary.invalidRuns) {
       stderr.writeln('warning: run #${invalid.runIndex} invalid: ${invalid.reason}');

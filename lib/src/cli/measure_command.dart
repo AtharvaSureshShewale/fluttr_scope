@@ -17,6 +17,7 @@ import '../runtime/variance_diagnosis.dart';
 import '../static/all_rules.dart';
 import '../static/engine.dart';
 import 'capture_seconds.dart';
+import 'flutter_run_options.dart';
 import 'format_bytes.dart';
 import 'load_config.dart';
 
@@ -91,12 +92,20 @@ class MeasureCommand extends Command<int> {
             '--format=json is unaffected either way and always includes the '
             'full raw data.',
       );
+    addFlutterRunOptions(argParser);
   }
 
   @override
   Future<int> run() async {
     final targetArg = argResults!.rest.isEmpty ? '.' : argResults!.rest.first;
     final seconds = captureSeconds(argResults!, fixedDefault: 10);
+    final List<String> extraRunArgs;
+    try {
+      extraRunArgs = flutterRunArgs(argResults!, targetArg);
+    } on FormatException catch (e) {
+      stderr.writeln(e.message);
+      return 64;
+    }
     final String device;
     try {
       device = (argResults!['device'] as String?) ?? await detectDevice();
@@ -133,6 +142,7 @@ class MeasureCommand extends Command<int> {
           onLaunchOutput: onLaunchOutput,
           flow: flow,
           profile: profile,
+          extraRunArgs: extraRunArgs,
         );
       } on AppLaunchException catch (e) {
         stderr.writeln(e.describe());
@@ -167,6 +177,7 @@ class MeasureCommand extends Command<int> {
       onRunStart: (i, total) => stderr.writeln('Run $i/$total...'),
       flow: flow,
       profile: profile,
+      extraRunArgs: extraRunArgs,
     );
 
     final diagnosis = diagnoseVariance(summary);

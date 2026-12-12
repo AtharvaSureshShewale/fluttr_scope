@@ -288,6 +288,20 @@ to the static performance findings:
 
 `--device` can be omitted when exactly one device is connected.
 `--technical` prints the raw report instead of the plain-language one.
+`--runs 1` gives only the raw rebuild and frame list, without the report
+above (that needs at least two runs to compare).
+
+**App config.** If your app reads its settings with
+`String.fromEnvironment` (backend URL, staging or production), pass them
+the way you'd pass them to `flutter run`, on `measure` and `prioritize`:
+
+```sh
+fluttr_scope prioritize --dart-define-from-file=env/staging.json --dart-define=FEATURE_X=true
+```
+
+A file path is looked up from the current folder, then from the project
+folder; a file that isn't found stops the command rather than launching
+the app without its config.
 
 `--profile` builds the app in profile mode, for frame timings close to what
 users see (debug builds are much slower). It needs a physical device, since

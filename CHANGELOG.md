@@ -1,3 +1,24 @@
+## Unreleased
+
+Found by running fluttr_scope on a real production fintech app (332
+Dart files) on its staging backend:
+
+- **`--dart-define` and `--dart-define-from-file`** on `measure` and
+  `prioritize`, passed to every `flutter run`. Apps that pick their backend
+  with `String.fromEnvironment` can now be measured the way they're run.
+  A define file that isn't found stops the command instead of launching
+  the app without its config.
+- **`avoid_print` skips `print` inside `if (kDebugMode)`** (and
+  `kDebugMode && ...`), as Dart's own lint does: it never runs in a release
+  build. The real app had 89 such false alarms.
+- **`analyze --fix` no longer leaves a redundant inner `const`.** Making
+  `Positioned(child: const SizedBox())` const now also removes the inner
+  `const`, which `dart analyze` reported as `unnecessary_const`.
+- `future_builder_missing_error_check`: the message now also names the
+  empty-screen case (`snapshot.data ?? []`), which is what a failure looks
+  like in most real builders.
+- README: `measure --runs 1` gives only the raw lists.
+
 ## 0.6.1
 
 - README: the "A real 🔥" section now shows the before/after measured on a

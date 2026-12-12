@@ -233,6 +233,7 @@ Future<MultiRunSummary> measureMultipleRuns({
   void Function(int runIndex, int totalRuns)? onRunStart,
   String? flow,
   bool profile = false,
+  List<String> extraRunArgs = const [],
 }) async {
   final validRuns = <RunAnalysis>[];
   final invalidRuns = <InvalidRun>[];
@@ -250,6 +251,7 @@ Future<MultiRunSummary> measureMultipleRuns({
         onLaunchOutput: onLaunchOutput,
         flow: flow,
         profile: profile,
+        extraRunArgs: extraRunArgs,
       );
       dartVmVersion ??= result.dartVmVersion;
       // Which lines ran doesn't depend on how many frames rendered, so a

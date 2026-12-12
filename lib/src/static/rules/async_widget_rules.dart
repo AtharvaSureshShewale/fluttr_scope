@@ -10,10 +10,12 @@ import '../rule.dart';
 
 // FutureBuilder/StreamBuilder catch the error themselves and hand it to
 // the builder as `snapshot.error` -- nothing is thrown. The failure mode is
-// silence: the user sees stale data or a spinner that never ends.
+// silence: the user sees stale data, a spinner that never ends, or (with
+// `snapshot.data ?? []`) an empty list that looks like "nothing here".
 const _errorCheckMessage =
     "This builder never checks `snapshot.hasError`, so if the future or stream "
-    "fails, the user keeps seeing the loading state or old data with no error shown.";
+    "fails, the user sees an endless spinner, old data or an empty screen, with no "
+    "error shown.";
 
 /// Flags a `FutureBuilder` whose `builder` never checks `snapshot.hasError`.
 class FutureBuilderMissingErrorCheckRule extends StaticRule {

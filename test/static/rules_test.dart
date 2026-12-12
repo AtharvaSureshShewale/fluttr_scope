@@ -86,8 +86,13 @@ void main() {
     expect(withFix, isNotEmpty);
     expect(withFix.length, lessThan(all.length));
     for (final f in withFix) {
-      final edit = f.fix!.edits.single;
-      expect(edit.replacement, anyOf('const ', 'const'));
+      // One edit adds `const`; any others only delete an inner `const`
+      // that the outer one makes redundant.
+      final edits = f.fix!.edits;
+      expect(edits.first.replacement, anyOf('const ', 'const'));
+      for (final inner in edits.skip(1)) {
+        expect(inner.replacement, isEmpty);
+      }
     }
   });
 
@@ -247,6 +252,10 @@ void main() {
   group('unbounded_scrollable_in_flex on real-world shapes (scrollable_real_world_examples.dart)',
       () {
     labelledFixtureTests('scrollable_real_world_examples.dart', ['unbounded_scrollable_in_flex']);
+  });
+
+  group('avoid_print and kDebugMode guards (print_debug_guard_examples.dart)', () {
+    labelledFixtureTests('print_debug_guard_examples.dart', ['avoid_print']);
   });
 
   group('missing_mounted_check on real-world shapes (mounted_check_examples.dart)', () {
